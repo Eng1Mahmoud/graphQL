@@ -13,6 +13,8 @@ const books: Book[] = [
   { id: "2", title: "The Pragmatic Programmer" },
 ];
 
+let nextBookId = 3;
+
 const typeDefs = `#graphql
   type Book {
     id: ID!
@@ -24,6 +26,10 @@ const typeDefs = `#graphql
     books: [Book!]!
     book(id: ID!): Book
   }
+
+  type Mutation {
+    createBook(title: String!): Book!
+  }
 `;
 
 const resolvers = {
@@ -32,6 +38,17 @@ const resolvers = {
     books: (): Book[] => books,
     book: (_parent: unknown, args: { id: string }): Book | null => {
       return books.find((book) => book.id === args.id) ?? null;
+    },
+  },
+  Mutation: {
+    createBook: (_parent: unknown, args: { title: string }): Book => {
+      const newBook: Book = {
+        id: String(nextBookId++),
+        title: args.title,
+      };
+
+      books.push(newBook);
+      return newBook;
     },
   },
 };
