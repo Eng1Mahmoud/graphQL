@@ -1,0 +1,146 @@
+:root {
+  color-scheme: light;
+  font-family: Tahoma, Arial, sans-serif;
+  color: #202c26;
+  background: #f5f3eb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.container {
+  max-width: 850px;
+  margin: auto;
+  padding: 5rem 2rem 2rem;
+}
+.eyebrow {
+  color: #637668;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+header {
+  padding-bottom: 3rem;
+  border-bottom: 1px solid #d3d9cf;
+}
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.2;
+  margin: 1.25rem 0;
+}
+header p {
+  color: #5c6b60;
+  font-size: 1.1rem;
+  line-height: 1.8;
+  margin: 0;
+}
+h2 {
+  font-size: 1.4rem;
+  margin: 0 0 1.5rem;
+}
+.form-section {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid #d3d9cf;
+}
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin-bottom: 0.65rem;
+}
+.form-row {
+  display: flex;
+  gap: 0.75rem;
+}
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #aebcaf;
+  background: #fffef9;
+  font: inherit;
+  border-radius: 4px;
+}
+button {
+  border: 0;
+  background: #254f3b;
+  color: white;
+  padding: 1rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 4px;
+}
+button:hover {
+  background: #183b2a;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #b27d37;
+  outline-offset: 3px;
+}
+.books-section {
+  padding: 3rem 0;
+}
+.section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+}
+.section-heading h2 {
+  margin: 0.5rem 0 1.5rem;
+  font-size: 2rem;
+}
+.count {
+  color: #637668;
+  padding-bottom: 1.5rem;
+}
+.book-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #b9c6ba;
+}
+.book-list li {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid #d3d9cf;
+}
+.number {
+  color: #819285;
+  font-size: 0.8rem;
+}
+.book-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  flex: 1;
+}
+.arrow {
+  color: #638471;
+}
+.error {
+  color: #a22c25;
+  line-height: 1.7;
+}
+footer {
+  color: #819285;
+  border-top: 1px solid #d3d9cf;
+  padding-top: 1.5rem;
+  font-size: 0.85rem;
+}
+@media (max-width: 540px) {
+  .container {
+    padding: 3rem 1.25rem 1.5rem;
+  }
+  .form-row {
+    flex-direction: column;
+  }
+}

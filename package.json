@@ -2,22 +2,16 @@
   "name": "graphql-learning",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "workspaces": ["apps/web", "apps/api"],
   "scripts": {
-    "start": "node --watch server.ts",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@apollo/server": "^5.5.4",
-    "@as-integrations/express5": "^1.1.2",
-    "cors": "^2.8.6",
-    "express": "^5.3.0",
-    "graphql": "^16.15.0"
+    "dev": "concurrently -k -n web,api \"npm run dev -w @graphql-learning/web\" \"npm run dev -w @graphql-learning/api\"",
+    "dev:web": "npm run dev -w @graphql-learning/web",
+    "dev:api": "npm run dev -w @graphql-learning/api",
+    "start": "npm run dev:api",
+    "build": "npm run typecheck -w @graphql-learning/api && npm run build -w @graphql-learning/web",
+    "typecheck": "npm run typecheck --workspaces"
   },
   "devDependencies": {
-    "@types/cors": "^2.8.19",
-    "@types/express": "^5.0.6",
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2"
+    "concurrently": "^9.0.0"
   }
 }
