@@ -1,8 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { Form } from "../../shared/components/forms/form";
+import { FormButton } from "../../shared/components/forms/form-button";
 import { FormInput } from "../../shared/components/forms/form-input";
 import { bookFormSchema, type BookFormValues } from "./book-schema";
 import type { Book } from "./operations";
@@ -14,35 +13,28 @@ type BookEditFormProps = {
 };
 
 export function BookEditForm({ book, onSave, onCancel }: BookEditFormProps) {
-  const form = useForm<BookFormValues>({ resolver: zodResolver(bookFormSchema), defaultValues: { title: book.title } });
-  const {
-    setError,
-    formState: { errors, isSubmitting },
-  } = form;
-
   async function submit(values: BookFormValues) {
-    try {
-      await onSave(book.id, values.title.trim());
-      onCancel();
-    } catch {
-      setError("root.server", { message: "تعذّر تعديل الكتاب. حاول مرة أخرى." });
-    }
+    await onSave(book.id, values.title);
+    onCancel();
   }
 
   return (
-    <Form form={form} className="book-edit-form" onSubmit={submit}>
+    <Form
+      schema={bookFormSchema}
+      defaultValues={{ title: book.title }}
+      onSubmit={submit}
+      className="book-edit-form"
+      errorMessage="تعذّر تعديل الكتاب. حاول مرة أخرى."
+    >
       <div className="book-edit-row">
         <FormInput<BookFormValues> name="title" label="عنوان الكتاب" />
         <div className="book-edit-actions">
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "جارٍ الحفظ..." : "حفظ"}
-          </button>
-          <button type="button" className="button-secondary" onClick={onCancel} disabled={isSubmitting}>
+          <FormButton pendingLabel="جارٍ الحفظ...">حفظ</FormButton>
+          <FormButton type="button" className="button-secondary" onClick={onCancel}>
             إلغاء
-          </button>
+          </FormButton>
         </div>
       </div>
-      {errors.root?.server && <p className="error" role="alert">{errors.root.server.message}</p>}
     </Form>
   );
 }
