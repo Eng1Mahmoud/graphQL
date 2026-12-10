@@ -1,3 +1,5 @@
+import { prisma } from "../../lib/prisma.ts";
+
 export type Book = {
   id: string;
   title: string;
@@ -10,16 +12,16 @@ const books: Book[] = [
 
 let nextBookId = 3;
 
-export function getBooks(): Book[] {
-  return books;
+export function getBooks(): Promise<Book[]> {
+  return prisma.book.findMany();
 }
 
 export function getBook(id: string): Book | null {
   return books.find((book) => book.id === id) ?? null;
 }
 
-export function createBook(title: string): Book {
-  const book: Book = { id: String(nextBookId++), title };
-  books.push(book);
-  return book;
+export function createBook(title: string): Promise<Book> {
+  return prisma.book.create({
+    data: { title },
+  });
 }

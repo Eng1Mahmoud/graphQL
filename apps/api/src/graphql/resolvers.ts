@@ -3,10 +3,11 @@ import { createBook, getBook, getBooks, type Book } from "../features/books/book
 export const resolvers = {
   Query: {
     hello: (): string => "Hello, GraphQL!",
-    books: (): Book[] => getBooks(),
+    books: async (): Promise<Book[]> => getBooks(),
     book: (_parent: unknown, args: { id: string }): Book | null => getBook(args.id),
   },
   Mutation: {
-    createBook: (_parent: unknown, args: { title: string }): Book => createBook(args.title),
+    createBook: async (_parent: unknown, args: { title: string }): Promise<Book> =>
+      createBook(args.title),
   },
 };
