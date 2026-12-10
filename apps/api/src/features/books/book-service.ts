@@ -1,4 +1,6 @@
 import { prisma } from "../../lib/prisma.ts";
+import { validateInput } from "../../shared/validation/validate-input.ts";
+import { bookInputSchema } from "./book-schema.ts";
 
 export type Book = {
   id: string;
@@ -16,15 +18,17 @@ export function getBook(id: string): Promise<Book | null> {
 }
 
 export function createBook(title: string): Promise<Book> {
+  const input = validateInput(bookInputSchema, { title }, "Invalid book input.");
   return prisma.book.create({
-    data: { title },
+    data: input,
   });
 }
 
 export function updateBook(id: string, title: string): Promise<Book> {
+  const input = validateInput(bookInputSchema, { title }, "Invalid book input.");
   return prisma.book.update({
     where: { id },
-    data: { title },
+    data: input,
   });
 }
 

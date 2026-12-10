@@ -1,23 +1,22 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-
-type BookFormValues = {
-  title: string;
-};
+import { Form } from "../../shared/components/forms/form";
+import { FormInput } from "../../shared/components/forms/form-input";
+import { bookFormSchema, type BookFormValues } from "./book-schema";
 
 type BookFormProps = {
   onCreateBook: (title: string) => Promise<void>;
 };
 
 export function BookForm({ onCreateBook }: BookFormProps) {
+  const form = useForm<BookFormValues>({ resolver: zodResolver(bookFormSchema), defaultValues: { title: "" } });
   const {
-    register,
-    handleSubmit,
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<BookFormValues>({ defaultValues: { title: "" } });
+  } = form;
 
   async function onSubmit(values: BookFormValues) {
     try {
@@ -33,25 +32,15 @@ export function BookForm({ onCreateBook }: BookFormProps) {
   return (
     <section className="form-section" aria-labelledby="add-title">
       <h2 id="add-title">أضف كتابًا</h2>
-      <form onSubmit={handleSubmit(onSubmit)} noValidate>
-        <label htmlFor="title">اسم الكتاب</label>
+      <Form form={form} onSubmit={onSubmit}>
         <div className="form-row">
-          <input
-            id="title"
-            placeholder="مثال: Clean Code"
-            aria-invalid={Boolean(errors.title)}
-            aria-describedby={errors.title ? "title-error" : undefined}
-            {...register("title", {
-              validate: (value) => Boolean(value.trim()) || "اكتب اسم الكتاب.",
-            })}
-          />
+          <FormInput<BookFormValues> name="title" label="اسم الكتاب" placeholder="مثال: Clean Code" />
           <button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "جارٍ الإضافة..." : "إضافة كتاب"}
           </button>
         </div>
-        {errors.title && <p id="title-error" className="error" role="alert">{errors.title.message}</p>}
         {errors.root?.server && <p className="error" role="alert">{errors.root.server.message}</p>}
-      </form>
+      </Form>
     </section>
   );
 }

@@ -4,18 +4,14 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { useState } from "react";
 import { BookEditForm } from "./book-edit-form";
 import { BookForm } from "./book-form";
-import { CREATE_BOOK, DELETE_BOOK, GET_BOOKS, UPDATE_BOOK } from "./operations";
+import { DeleteBookButton } from "./delete-book-button";
+import { CREATE_BOOK, GET_BOOKS, UPDATE_BOOK } from "./operations";
 
 export function Books() {
   const { data, loading, error, refetch } = useQuery(GET_BOOKS, { ssr: false });
   const [createBook] = useMutation(CREATE_BOOK);
   const [updateBook] = useMutation(UPDATE_BOOK);
-  const [deleteBook, { loading: isDeleting }] = useMutation(DELETE_BOOK, {
-    refetchQueries: [{ query: GET_BOOKS }],
-    awaitRefetchQueries: true,
-  });
   const [editingBookId, setEditingBookId] = useState<string | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   async function handleCreateBook(title: string) {
     await createBook({ variables: { title } });
@@ -28,15 +24,10 @@ export function Books() {
     await updateBook({ variables: { id, title } });
   }
 
-  async function handleDeleteBook(id: string, title: string) {
-    if (!window.confirm(`هل تريد حذف كتاب «${title}»؟`)) return;
-
-    setDeleteError(null);
-    try {
-      await deleteBook({ variables: { id } });
-    } catch {
-      setDeleteError("تعذّر حذف الكتاب. حاول مرة أخرى.");
-    }
+  function handleBookDeleted() {
+    void refetch().catch(() => {
+      // The query error state reports a failed refresh separately from the mutation.
+    });
   }
 
   return (
@@ -47,7 +38,6 @@ export function Books() {
         <div className="section-heading"><div><span className="eyebrow">المجموعة</span><h2 id="books-title">كتبك</h2></div>{data && <span className="count">{data.books.length} كتب</span>}</div>
         {loading && <p role="status">جارٍ تحميل الكتب...</p>}
         {error && <p className="error" role="alert">تعذّر تحميل الكتب. تأكد من تشغيل السيرفر على المنفذ 4000.</p>}
-        {deleteError && <p className="error" role="alert">{deleteError}</p>}
         {data &&
           (data.books.length ? (
             <ul className="book-list">
@@ -70,14 +60,7 @@ export function Books() {
                       >
                         تعديل
                       </button>
-                      <button
-                        type="button"
-                        className="button-danger"
-                        onClick={() => handleDeleteBook(book.id, book.title)}
-                        disabled={isDeleting}
-                      >
-                        {isDeleting ? "جارٍ الحذف..." : "حذف"}
-                      </button>
+                      <DeleteBookButton book={book} onDeleted={handleBookDeleted} />
                       <span className="arrow" aria-hidden="true">↗</span>
                     </>
                   )}

@@ -1,6 +1,10 @@
 "use client";
 
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { Form } from "../../shared/components/forms/form";
+import { FormInput } from "../../shared/components/forms/form-input";
+import { bookFormSchema, type BookFormValues } from "./book-schema";
 import type { Book } from "./operations";
 
 type BookEditFormProps = {
@@ -9,17 +13,14 @@ type BookEditFormProps = {
   onCancel: () => void;
 };
 
-type BookEditValues = { title: string };
-
 export function BookEditForm({ book, onSave, onCancel }: BookEditFormProps) {
+  const form = useForm<BookFormValues>({ resolver: zodResolver(bookFormSchema), defaultValues: { title: book.title } });
   const {
-    register,
-    handleSubmit,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<BookEditValues>({ defaultValues: { title: book.title } });
+  } = form;
 
-  async function submit(values: BookEditValues) {
+  async function submit(values: BookFormValues) {
     try {
       await onSave(book.id, values.title.trim());
       onCancel();
@@ -29,17 +30,9 @@ export function BookEditForm({ book, onSave, onCancel }: BookEditFormProps) {
   }
 
   return (
-    <form className="book-edit-form" onSubmit={handleSubmit(submit)} noValidate>
-      <label htmlFor={`edit-title-${book.id}`}>عنوان الكتاب</label>
+    <Form form={form} className="book-edit-form" onSubmit={submit}>
       <div className="book-edit-row">
-        <input
-          id={`edit-title-${book.id}`}
-          aria-invalid={Boolean(errors.title)}
-          aria-describedby={errors.title ? `edit-error-${book.id}` : undefined}
-          {...register("title", {
-            validate: (value) => Boolean(value.trim()) || "اكتب اسم الكتاب.",
-          })}
-        />
+        <FormInput<BookFormValues> name="title" label="عنوان الكتاب" />
         <div className="book-edit-actions">
           <button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "جارٍ الحفظ..." : "حفظ"}
@@ -49,8 +42,7 @@ export function BookEditForm({ book, onSave, onCancel }: BookEditFormProps) {
           </button>
         </div>
       </div>
-      {errors.title && <p id={`edit-error-${book.id}`} className="error" role="alert">{errors.title.message}</p>}
       {errors.root?.server && <p className="error" role="alert">{errors.root.server.message}</p>}
-    </form>
+    </Form>
   );
 }
