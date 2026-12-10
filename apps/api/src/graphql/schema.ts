@@ -12,5 +12,7 @@ export const typeDefs = `#graphql
 
   type Mutation {
     createBook(title: String!): Book!
+    updateBook(id: ID!, title: String!): Book!
+    deleteBook(id: ID!): Book!
   }
 `;

@@ -16,3 +16,21 @@ export const CREATE_BOOK: TypedDocumentNode<
     createBook(title: $title) { id title }
   }
 `;
+
+export const UPDATE_BOOK: TypedDocumentNode<
+  { updateBook: Book },
+  { id: string; title: string }
+> = gql`
+  mutation UpdateBook($id: ID!, $title: String!) {
+    updateBook(id: $id, title: $title) { id title }
+  }
+`;
+
+export const DELETE_BOOK: TypedDocumentNode<
+  { deleteBook: Book },
+  { id: string }
+> = gql`
+  mutation DeleteBook($id: ID!) {
+    deleteBook(id: $id) { id title }
+  }
+`;

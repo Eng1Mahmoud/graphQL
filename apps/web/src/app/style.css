@@ -126,6 +126,38 @@ button:focus-visible {
 .arrow {
   color: #638471;
 }
+.button-secondary {
+  background: transparent;
+  color: #254f3b;
+  border: 1px solid #aebcaf;
+  padding: 0.65rem 0.9rem;
+}
+.button-secondary:hover {
+  background: #e9eee6;
+}
+.button-danger {
+  background: #8f302a;
+  padding: 0.65rem 0.9rem;
+}
+.button-danger:hover {
+  background: #74231f;
+}
+.book-edit-form {
+  flex: 1;
+  min-width: 0;
+}
+.book-edit-form label {
+  margin-bottom: 0.4rem;
+}
+.book-edit-row,
+.book-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.book-edit-actions button {
+  padding: 0.7rem 0.9rem;
+}
 .error {
   color: #a22c25;
   line-height: 1.7;
@@ -142,5 +174,12 @@ footer {
   }
   .form-row {
     flex-direction: column;
+  }
+  .book-edit-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .book-edit-actions button {
+    flex: 1;
   }
 }
