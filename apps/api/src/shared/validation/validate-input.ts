@@ -1,10 +1,9 @@
-import { GraphQLError } from "graphql";
 import { z } from "zod";
+import { AppError } from "../errors/app-error.ts";
 
 export function validateInput<T extends z.ZodType>(
   schema: T,
   input: unknown,
-  message = "Invalid input.",
 ): z.output<T> {
   const result = schema.safeParse(input);
 
@@ -13,7 +12,5 @@ export function validateInput<T extends z.ZodType>(
   }
 
   const { fieldErrors, formErrors } = z.flattenError(result.error);
-  throw new GraphQLError(message, {
-    extensions: { code: "BAD_USER_INPUT", fieldErrors, formErrors },
-  });
+  throw new AppError("BAD_USER_INPUT", "راجع البيانات المدخلة.", { fieldErrors, formErrors });
 }

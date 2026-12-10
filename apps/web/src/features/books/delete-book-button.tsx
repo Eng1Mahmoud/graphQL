@@ -2,6 +2,7 @@
 
 import { useMutation } from "@apollo/client/react";
 import { useState } from "react";
+import { getApiErrorMessage } from "../../lib/api-error";
 import { DELETE_BOOK, type Book } from "./operations";
 
 export function DeleteBookButton({ book, onDeleted }: { book: Book; onDeleted: () => void }) {
@@ -14,8 +15,8 @@ export function DeleteBookButton({ book, onDeleted }: { book: Book; onDeleted: (
     try {
       await deleteBook({ variables: { id: book.id } });
       onDeleted();
-    } catch {
-      setError("تعذّر حذف الكتاب. حاول مرة أخرى.");
+    } catch (error) {
+      setError(getApiErrorMessage(error, "تعذّر حذف الكتاب. حاول مرة أخرى."));
     }
   }
 

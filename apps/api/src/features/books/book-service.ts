@@ -18,14 +18,14 @@ export function getBook(id: string): Promise<Book | null> {
 }
 
 export function createBook(title: string): Promise<Book> {
-  const input = validateInput(bookInputSchema, { title }, "Invalid book input.");
+  const input = validateInput(bookInputSchema, { title });
   return prisma.book.create({
     data: input,
   });
 }
 
 export function updateBook(id: string, title: string): Promise<Book> {
-  const input = validateInput(bookInputSchema, { title }, "Invalid book input.");
+  const input = validateInput(bookInputSchema, { title });
   return prisma.book.update({
     where: { id },
     data: input,

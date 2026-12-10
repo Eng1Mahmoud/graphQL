@@ -17,7 +17,7 @@ export function BookForm({ onCreateBook }: BookFormProps) {
         schema={bookFormSchema}
         defaultValues={{ title: "" }}
         onSubmit={({ title }) => onCreateBook(title)}
-        errorMessage="تعذّرت إضافة الكتاب. تأكد من تشغيل السيرفر وحاول مجددًا."
+        errorMessage="تعذّرت إضافة الكتاب. حاول مرة أخرى."
         resetOnSuccess
       >
         <div className="form-row">

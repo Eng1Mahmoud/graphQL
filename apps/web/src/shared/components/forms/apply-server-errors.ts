@@ -1,12 +1,9 @@
-import { CombinedGraphQLErrors } from "@apollo/client/errors";
 import type { FieldPath, FieldValues, UseFormReturn } from "react-hook-form";
+import { getApiErrors } from "../../../lib/api-error";
 
-function firstErrorMessage(messages: unknown): string | undefined {
-  if (!Array.isArray(messages)) return undefined;
-
-  return messages.find((message): message is string =>
-    typeof message === "string" && message.length > 0,
-  );
+function firstMessage(messages: unknown): string | undefined {
+  if (!Array.isArray(messages)) return;
+  return messages.find((message): message is string => typeof message === "string" && message.trim() !== "");
 }
 
 /** Maps API validation messages to form fields and shows other failures below the form. */
@@ -15,54 +12,33 @@ export function applyServerErrors<T extends FieldValues>(
   form: Pick<UseFormReturn<T>, "getValues" | "setError">,
   fallbackMessage: string,
 ) {
-  if (!CombinedGraphQLErrors.is(error)) {
-    form.setError("root.server", { type: "server", message: fallbackMessage });
-    return;
-  }
-
-  let needsFallback = error.errors.length === 0;
+  const values = form.getValues();
   let formMessage: string | undefined;
 
-  for (const graphQLError of error.errors) {
-    const { code, fieldErrors, formErrors } = graphQLError.extensions ?? {};
+  for (const { message, extensions } of getApiErrors(error, fallbackMessage)) {
+    const { fieldErrors, formErrors } = extensions ?? {};
+    formMessage ??= firstMessage(formErrors);
 
-    // Only validation errors have field messages we can show to the user.
-    if (code !== "BAD_USER_INPUT") {
-      needsFallback = true;
-      continue;
-    }
+    let hasFieldError = false;
+    if (fieldErrors && typeof fieldErrors === "object" && !Array.isArray(fieldErrors)) {
+      for (const [name, messages] of Object.entries(fieldErrors)) {
+        const fieldMessage = firstMessage(messages);
+        if (!fieldMessage) continue;
 
-    let hasFieldMessage = false;
-    const fields = fieldErrors && typeof fieldErrors === "object" && !Array.isArray(fieldErrors)
-      ? Object.entries(fieldErrors)
-      : [];
-
-    for (const [name, messages] of fields) {
-      const message = firstErrorMessage(messages);
-      if (!message) continue;
-
-      hasFieldMessage = true;
-
-      // The API sends flat field names. Keep unknown fields out of the form and reserve root for general errors.
-      if (name === "root" || !Object.hasOwn(form.getValues(), name)) {
-        needsFallback = true;
-        continue;
+        // Match the API's field name to an input in this form.
+        if (Object.hasOwn(values, name) && name !== "root" && !name.startsWith("root.")) {
+          form.setError(name as FieldPath<T>, { type: "server", message: fieldMessage });
+          hasFieldError = true;
+        } else {
+          formMessage ??= fieldMessage;
+        }
       }
-
-      form.setError(name as FieldPath<T>, { type: "server", message });
     }
 
-    const generalMessage = firstErrorMessage(formErrors);
-    formMessage ??= generalMessage;
-
-    // A validation error with no usable details still needs a visible message.
-    if (!hasFieldMessage && !generalMessage) {
-      needsFallback = true;
-    }
+    if (!hasFieldError) formMessage ??= message;
   }
 
-  if (formMessage || needsFallback) {
-    // Keep the first form-level message supplied by the API when one is available.
-    form.setError("root.server", { type: "server", message: formMessage ?? fallbackMessage });
+  if (formMessage) {
+    form.setError("root.server", { type: "server", message: formMessage });
   }
 }
